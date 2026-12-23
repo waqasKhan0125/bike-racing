@@ -1,19 +1,22 @@
-# 🏍️ Pathan Bike Racing
+# 🏍️ Pathan Bike Racing 3D
 
-A pseudo-3D highway bike racing game by **Waqas Mahsood** — behind-the-bike view,
-perspective road with curves and hills, traffic overtaking, near-miss combos,
+A **real 3D** motorcycle racing game by **Waqas Mahsood**, built with Three.js.
+Procedural 3D superbike and rider, curved 3D highway, dynamic shadows, traffic,
 nitro, wheelies and coins. Emerald Gold theme, playable on mobile and desktop.
 
 **▶ Play:** https://waqaskhan0125.github.io/bike-racing/
 
 ## Features
-- Pseudo-3D road: curves, hills, rumble strips, lane markings, fog
-- Detailed sport bike + rider from behind, leaning into steering, wheelie balance
-- Traffic: cars, PATHAN truck, rickshaws — overtake for near-miss combo (up to x8)
-- Nitro boost with FOV/speed effect, coins, milestones, day-to-dusk sky
-- Billboards, street lamps, trees, city skyline and mountains with parallax
-- Premium glass HUD, big speedometer, countdown start, pause, best score
-- Sound effects (WebAudio, off by default)
+- Real 3D (Three.js): perspective camera, fog, hemisphere + directional light with shadows
+- Detailed procedural superbike: torus tyres, gold rims, forks, tank, fairing, exhaust,
+  mirrors, headlight/tail light; rider with helmet, visor, racing suit
+- 6 locations: City, Mountain, Desert, Forest, Night (headlight beam), Coastal — unlock by best distance
+- 6 modes: Traffic Racing, Free Ride, Time Trial checkpoints, Distance, Speed Challenge, Career levels
+- 5 cameras: Chase, First Person, Close Rear, Front, Cinematic (C key / 📷 button)
+- Traffic: cars, sports cars, trucks, buses, rickshaws, rival bikes — near-miss combo up to x8
+- Garage: rotate/zoom bike, bike + helmet colours, engine/brake/handling upgrades with coins
+- Weather (Clear/Rain/Fog), graphics quality (Low/Medium/High), achievements, saved progress
+- Sound: WebAudio engine/whoosh/coin/crash (off by default)
 
 ## Controls
 | Action | Keyboard | Mobile |
@@ -22,12 +25,11 @@ nitro, wheelies and coins. Emerald Gold theme, playable on mobile and desktop.
 | Gas | ▲ / W | GAS button |
 | Brake | ▼ / S | BRAKE button |
 | Nitro | SPACE / Shift | NITRO button |
-| Wheelie | Hold E (above 78 km/h) | Hold WHEELIE |
-| Pause | P / Esc | ⏸ button |
+| Wheelie | Hold E (above 75 km/h) | — |
+| Camera | C | 📷 button |
+| Pause | Esc | ⏸ button |
 
 ## Tech
-Single self-contained `index.html` — HTML, CSS and JavaScript Canvas.
-No frameworks, no external assets. Fixed-timestep physics, DPR-crisp fullscreen.
-
-## Run locally
-Open `index.html` in any browser, or serve the folder with any static server.
+Single `index.html` + Three.js 0.160.0 from CDN. All models are procedural
+geometry — no external model/texture assets. Object pooling/recycling for
+road segments, traffic and coins.
