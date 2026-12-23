@@ -16,12 +16,18 @@ nitro, wheelies and coins. Emerald Gold theme, playable on mobile and desktop.
 - Traffic: cars, sports cars, trucks, buses, rickshaws, rival bikes — near-miss combo up to x8
 - Garage: rotate/zoom bike, bike + helmet colours, engine/brake/handling upgrades with coins
 - Weather (Clear/Rain/Fog), graphics quality (Low/Medium/High), achievements, saved progress
-- Sound: WebAudio engine/whoosh/coin/crash (off by default)
+- Smooth analog steering: hold-ramp + smoothed input + lateral-velocity spring,
+  lean spring, camera lag/roll, drag-to-steer on touch screens
+- Slipstream nitro charging, wheelie stunt bonuses, rival position (P1/P2…),
+  daily challenge, race grade S/A/B/C, combo timer bar
+- Gradient sky dome, sun glow, procedural asphalt texture, guardrails,
+  exhaust smoke, tyre marks, crash slow-motion
+- Sound: WebAudio engine/wind/gear-shift/whoosh/coin/crash (off by default)
 
 ## Controls
 | Action | Keyboard | Mobile |
 |---|---|---|
-| Steer | ◀ ▶ / A D | ◀ ▶ buttons |
+| Steer | ◀ ▶ / A D | ◀ ▶ buttons or drag on screen |
 | Gas | ▲ / W | GAS button |
 | Brake | ▼ / S | BRAKE button |
 | Nitro | SPACE / Shift | NITRO button |
