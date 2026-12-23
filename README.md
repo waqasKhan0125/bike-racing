@@ -39,3 +39,18 @@ nitro, wheelies and coins. Emerald Gold theme, playable on mobile and desktop.
 Single `index.html` + Three.js 0.160.0 from CDN. All models are procedural
 geometry — no external model/texture assets. Object pooling/recycling for
 road segments, traffic and coins.
+
+## v7 quality pass
+- Clearcoat paint + generated environment reflections, layered two-tone fairing
+  with gold pinstripes, dual headlights/DRL, tank pads, seat stitching,
+  sprocket/caliper/lever detail, rider suit armour/stripes, helmet graphics
+- Denser world: window-textured buildings with shop signs, traffic lights,
+  direction signs, power-line poles, bridges and underpasses over the road,
+  painted lane arrows, cat-eye reflectors, ground texture, birds
+- Time-of-day progression (day → sunset → dusk) on City/Desert/Coastal:
+  sun sinks, sky/fog shift, lamps/buildings/coins glow, headlight auto-on
+- Traffic detail: brake lights when you close in, blinking indicators on
+  lane changes, mirrors, plates, head/tail glow
+- Game feel: speed-lines/vignette overlay, near-miss micro slow-mo,
+  countdown camera sweep, crash camera orbit, win confetti, first-race tutorial
+- Layered engine audio + nitro backfire (off by default), vibration toggle
