@@ -86,7 +86,7 @@ h3{color:#d4af37;letter-spacing:.14em;font-size:12px;margin:16px 0 8px;text-tran
 </div></div>
 <div class="panel hidden" id="stats"><div class="card"><h1 style="font-size:32px">STATS</h1><div id="statList" style="margin-top:10px"></div><h3>Achievements</h3><div id="achList"></div><button class="btn gold big" id="btnStatsBack">← Back</button></div></div>
 <div class="panel hidden" id="settings"><div class="card"><h1 style="font-size:32px">SETTINGS</h1>
- <h3>Graphics quality</h3><div class="row" id="qRow"></div><h3>Weather</h3><div class="row" id="wRow"></div>
+ <h3>Graphics quality</h3><div class="row" id="qRow"></div><h3>Weather</h3><div class="row" id="wRow"></div><h3>Steering sensitivity</h3><div class="row" id="sRow"></div>
  <h3>Sound</h3><div class="row"><button class="btn" id="setSound">🔇 Sound OFF</button></div>
  <button class="btn gold big" id="btnSettingsBack">← Back</button></div></div>
 <div class="panel hidden" id="pause"><div class="card" style="width:min(420px,96vw)"><h1 style="font-size:34px">PAUSED</h1>
@@ -101,7 +101,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const SAVE_KEY="pbr3d-save-v1";
-let save={coins:0,best:0,bestScore:0,topSpeed:0,totalDist:0,races:0,nearMiss:0,career:0,bikeColor:0x059669,helmColor:0xd4af37,up:{engine:0,brake:0,handling:0},quality:"Medium",weather:"Clear",sound:false,ach:{},wheelieBest:0,slipBest:0,daily:{}};
+let save={coins:0,best:0,bestScore:0,topSpeed:0,totalDist:0,races:0,nearMiss:0,career:0,bikeColor:0x059669,helmColor:0xd4af37,up:{engine:0,brake:0,handling:0},quality:"Medium",weather:"Clear",steerSens:"Normal",sound:false,ach:{},wheelieBest:0,slipBest:0,daily:{}};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s);}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 const LOCATIONS=[
@@ -617,8 +617,8 @@ addEventListener("pointermove",e=>{
  if(state==="garage"&&dragX!==null){garageAngle+=(e.clientX-dragX)*0.012;dragX=e.clientX;}
  else if(dragActive&&dragStartX!==null){
   const dx=e.clientX-dragStartX;
-  dragSteer=clamp(dx/110,-1,1);
-  if(Math.abs(dx)>150)dragStartX=e.clientX-Math.sign(dx)*150;}});
+  const dragFull=Math.max(60,innerWidth*0.18);dragSteer=clamp(dx/dragFull,-1,1);
+  if(Math.abs(dx)>dragFull)dragStartX=e.clientX-Math.sign(dx)*dragFull;}});
 const endDrag=()=>{dragX=null;dragStartX=null;dragActive=false;};
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
 function input(name){
@@ -750,21 +750,24 @@ function update(dt){
   const rawSteer=(input("left")?-1:0)+(input("right")?1:0);
   if(rawSteer!==0&&rawSteer===steerDirPrev)steerHold+=dt;else steerHold=0;
   steerDirPrev=rawSteer;
-  const holdRamp=0.42+0.58*Math.min(1,steerHold/0.38); // tap = gentle, hold = full
+  /* Responsive like Traffic Rider: strong instant tap (72%), full in
+     ~0.22 s. Smoothing is anti-jitter only, never a slow ramp. */
+  const sens=save.steerSens==="High"?1.3:save.steerSens==="Low"?0.75:1;
+  const holdRamp=0.72+0.28*Math.min(1,steerHold/0.22);
   let steerTarget=rawSteer*holdRamp;
   if(dragActive)steerTarget=clamp(steerTarget+dragSteer,-1,1);
-  else dragSteer=damp(dragSteer,0,10,dt);
-  const sRate=Math.abs(steerTarget)>Math.abs(steerInput)?6.5:9.5;
+  else dragSteer=damp(dragSteer,0,18,dt);
+  const sRate=(Math.abs(steerTarget)>Math.abs(steerInput)?16:20)*sens;
   steerInput=damp(steerInput,steerTarget,sRate,dt);
   if(Math.abs(steerInput)<0.002&&steerTarget===0)steerInput=0;
-  const spdF=clamp(speed/17,0,1);                       // agile once rolling
-  const hiF=1-0.28*clamp((speed-34)/34,0,1);            // stable at top speed
-  const maxLat=(6.2+save.up.handling*0.7)*spdF*hiF;
+  const spdF=clamp(speed/14,0,1);                       // agile once rolling
+  const hiF=1-0.15*clamp((speed-34)/34,0,1);            // mild top-speed stability
+  const maxLat=(10.4+save.up.handling*0.8)*spdF*hiF*sens;
   const latTarget=steerInput*maxLat;
-  steerVel=damp(steerVel,latTarget,Math.abs(latTarget)>Math.abs(steerVel)?4.6:6.8,dt);
+  steerVel=damp(steerVel,latTarget,Math.abs(latTarget)>Math.abs(steerVel)?11:14,dt);
   playerX+=steerVel*dt;
   playerX+=(centerX(playerS+speed*1.4)-centerX(playerS))*dt*0.5; // curve follow
-  steerVis=damp(steerVis,steerInput,7.5,dt);
+  steerVis=damp(steerVis,steerInput,14,dt);
   const offroad=Math.abs(playerX-centerX(playerS))>ROAD_W/2-0.4;
   if(offroad&&speed>12){speed-=9*dt;
    if(Math.random()<0.7)spawnP(playerX+rand(-.3,.3),0.2,0.8,rand(-2,2),rand(1,3),rand(2,6),0.55);}
@@ -792,11 +795,11 @@ function update(dt){
   const by=hillY(playerS);
   bike.position.set(playerX,by,0);
   bike.rotation.y=-trackYaw(playerS)-steerVis*0.14;
-  const leanMax=clamp(0.3+speed/85,0.3,0.78);
+  const leanMax=clamp(0.34+speed/75,0.34,0.88);
   const curveLean=clamp(trackYaw(playerS+speed*0.9)-trackYaw(playerS),-0.3,0.3)*0.9;
   const targetLean=-steerVis*leanMax-curveLean*clamp(speed/40,0,1);
   if(state!=="crashing"){
-   leanVel+=(targetLean-lean)*38*dt;leanVel*=Math.exp(-8.5*dt);lean+=leanVel*dt*3.2;
+   leanVel+=((targetLean-lean)*150-leanVel*22)*dt;lean+=leanVel*dt;
    bikeLean.rotation.z=lean;
    bikeLean.position.y=Math.sin(playerS*1.7)*0.012*clamp(speed/30,0,1);}
   bikeLean.rotation.x=damp(bikeLean.rotation.x,wheelie+(input("gas")?-0.025:input("brake")?0.045:0),7,dt);
@@ -871,19 +874,19 @@ function update(dt){
   sGeo.attributes.position.needsUpdate=true;
   /* cameras */
   const bp=bike.position;let want,look;
-  if(camMode===0){want=V3(bp.x-steerVel*0.22-steerVis*0.7,bp.y+3.1,8.6+speed*0.035);look=V3(bp.x+steerVel*0.35+(centerX(playerS+42)-centerX(playerS))*0.35,bp.y+1.1,-16);}
+  if(camMode===0){want=V3(bp.x-steerVel*0.10-steerVis*0.35,bp.y+3.1,8.6+speed*0.035);look=V3(bp.x+steerVel*0.22+(centerX(playerS+42)-centerX(playerS))*0.35,bp.y+1.1,-16);}
   else if(camMode===1){want=V3(bp.x+steerVis*0.15,bp.y+1.62,-0.05);look=V3(bp.x+steerVis*2,bp.y+1.25,-30);}
   else if(camMode===2){want=V3(bp.x,bp.y+1.45,4.3);look=V3(bp.x,bp.y+0.9,-18);}
   else if(camMode===3){want=V3(bp.x+2.6,bp.y+1.7,-8.5);look=V3(bp.x,bp.y+0.95,0);}
   else{const t=performance.now()*0.00022;
    want=V3(bp.x+Math.sin(t)*11,bp.y+2.6+Math.sin(t*2.3)*1.2,Math.cos(t)*11);
    look=V3(bp.x,bp.y+0.9,-4);}
-  const k=camMode===1?1:1-Math.pow(0.0018,dt);
+  const k=camMode===1?1:1-Math.pow(0.00035,dt);
   camPos.lerp(want,k);camLook.lerp(look,1-Math.pow(0.0009,dt));
   camera.position.copy(camPos);
   if(state==="crashing")camera.position.y+=Math.sin(performance.now()*0.09)*0.05;
   camera.lookAt(camLook);
-  camRoll=damp(camRoll,camMode===0||camMode===2?lean*0.16:0,5,dt);
+  camRoll=damp(camRoll,camMode===0||camMode===2?lean*0.14:0,9,dt);
   camera.rotateZ(camRoll);
   const targetFov=68+clamp(speed/70,0,1)*9+(input("nitro")&&nitro>0?7:0);
   camera.fov=lerp(camera.fov,targetFov,dt*3.5);camera.updateProjectionMatrix();
@@ -980,6 +983,10 @@ function buildSettings(){
  ["Clear","Rain","Fog"].forEach(w=>{const b=document.createElement("button");
   b.className="btn"+(save.weather===w?" sel":"");b.textContent=w==="Clear"?"☀ Clear":w==="Rain"?"🌧 Rain":"🌫 Fog";
   b.onclick=()=>{save.weather=w;persist();applyLocation(selLoc);buildSettings();};wr.appendChild(b);});
+ const sr=$("sRow");sr.innerHTML="";
+ ["Low","Normal","High"].forEach(v=>{const b=document.createElement("button");
+  b.className="btn"+((save.steerSens||"Normal")===v?" sel":"");b.textContent=v;
+  b.onclick=()=>{save.steerSens=v;persist();buildSettings();};sr.appendChild(b);});
  $("setSound").textContent=save.sound?"🔊 Sound ON":"🔇 Sound OFF";
 }
 /* buttons */
